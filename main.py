@@ -9,11 +9,12 @@ for i in range(32):
 J=[tuple((S[S[i][d]][d],S[i][d])if S[i][d]>=0 else(-1,-1)for d in range(4))for i in range(32)]
 A=[chr(97+i%4*2+(i//4)%2)+str(i//4+1)for i in range(32)]
 CM={'b':1,'B':2,'w':-1,'W':-2}
-M=[4*(i//4)+(6 if i//4==0 else 0)for i in range(32)]
+M=[6*(i//4)+(12 if i//4==0 else 0)for i in range(32)]
 V=[[-150]*32,[-(100+M[31-i])for i in range(32)],0,[100+M[i]for i in range(32)],[150]*32]
 R=random.Random(20261201)
 Z=[[R.getrandbits(64)for _ in range(32)]for _ in range(5)]
 B=[0]*32;E=0;H=0;T=1;C=[0];G=30000;O={};X=[]
+D=[range(4),range(2),0,range(2,4),range(4)]
 L=[[0,0]for _ in range(64)]
 W=[[0]*32 for _ in range(32)]
 class AB(Exception):pass
@@ -37,7 +38,7 @@ def un():
  B[f]=p;H^=Z[p+2][f];E+=V[p+2][f]
 def jd(u,c,p,s,o,w):
  v=False
- for d in (range(2,4)if p==1 else range(2)if p==-1 else range(4)):
+ for d in D[p+2]:
   l,n=J[u][d]
   if l<0:continue
   q=B[n]
@@ -56,7 +57,7 @@ def gen(s):
  for q in range(32):
   p=B[q]
   if p*s<=0:continue
-  for d in (range(2,4)if p==1 else range(2)if p==-1 else range(4)):
+  for d in D[p+2]:
    t=S[q][d]
    if t<0 or B[t]:continue
    o.append((q,t,(),(p==1 and t>27)or(p==-1 and t<4)))
@@ -103,7 +104,9 @@ def ms(m):
   d=S[u].index(s);o.append(S[s][d]);u=S[s][d]
  if not c:o.append(t)
  return ''.join(A[x]for x in o)
-def ch(p,l):
+def ch(p,l,y=0):
+ global G
+ G=30000-10000*min(y//80,2)
  nc=prs(p);s=T;m=gen(s)
  if len(m)==1:return ms(m[0])
  C[0]=0;b=m[0]
@@ -127,5 +130,5 @@ def main():
   g=post('/game',{})
   if not g or g.get('status')=='done':break
   while g and g.get('status')=='your_move':
-   g=post('/move',{'game':g['game'],'move':ch(g['position'],g['legal_moves'])})or post('/move',{'game':g['game'],'move':g['legal_moves'][0]})
+   g=post('/move',{'game':g['game'],'move':ch(g['position'],g['legal_moves'],g.get('plies',0))})or post('/move',{'game':g['game'],'move':g['legal_moves'][0]})
 main()
